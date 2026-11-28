@@ -14,12 +14,12 @@
 #undef X4_PRODUCT_VERSION
 #undef X4_SOURCE_ID
 #if X4_PUBLIC
-#define X4_PRODUCT_VERSION "1.3.5"
+#define X4_PRODUCT_VERSION "1.3.6"
 #else
 #define X4_PRODUCT_VERSION "0.7.111-lab"
 #endif
 #if X4_PUBLIC
-#define X4_APP_VERSION "01.52"
+#define X4_APP_VERSION "01.53"
 #else
 #define X4_APP_VERSION "01.79"
 #endif

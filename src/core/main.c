@@ -3250,7 +3250,18 @@ reopen_interface:;
             const bool signed_update = valid_tag &&
                 x4_release_check_asset(X4_UPDATE51_MANIFEST) &&
                 x4_release_check_asset(X4_UPDATE51_SIGNATURE);
-            if (signed_update && !update_progress_open &&
+            /* Boot recovery already placed this release in /data/pkg: waiting
+             * for the manual install, so do not download it again. */
+            X4Update51ManualView staged;
+            if (signed_update && x4_update51_manual_view(&staged) && !staged.code &&
+                !strcmp(staged.version, version)) {
+                update_notice.shown = true;
+                if (update_manual) {
+                    update_rejected = false;
+                    update_progress_open = true;
+                    update_manual = false;
+                }
+            } else if (signed_update && !update_progress_open &&
                 !cloud_launch.open && !remember_notice && !logout_notice) {
                 update_rejected = !x4_update51_start_checked(tag, false, update_home_idle, &update_view);
                 update_notice.shown = true;

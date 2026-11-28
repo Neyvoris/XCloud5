@@ -705,7 +705,10 @@ static void *update_worker(void *unused)
         enum InstallChoice choice = job.recover && !job.resume_choice ?
             INSTALL_MANUAL : choose_install();
 #else
-        enum InstallChoice choice = INSTALL_BGFT;
+        /* Initializing BGFT closes the app on the console, before it can return
+         * an error. Boot recovery then repeated that call on every launch. The
+         * public build only publishes the verified package to /data/pkg. */
+        enum InstallChoice choice = INSTALL_MANUAL;
 #endif
         if (choice == INSTALL_BGFT) rc = verify_package(UPDATE_PKG, &manifest, title);
         if (rc) choice = INSTALL_WAIT;

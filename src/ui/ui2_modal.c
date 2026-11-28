@@ -430,8 +430,13 @@ void x4_ui2_update_job_draw(const X4Update51View *job, uint32_t *p)
         x4_ui2_modal_message(p, title, x4_tr(X4_TR_51_UPDATE_VERIFY), NULL, X4_UI2_MUTED, &cancel, 1);
         break;
     case X4_UPDATE51_INSTALLING:
+#if X4_PUBLIC
+        x4_ui2_modal_message(p, x4_tr(X4_TR_51F_MANUAL_TITLE), x4_tr(X4_TR_51G_PREPARE_MANUAL),
+            NULL, X4_UI2_MUTED, NULL, 0);
+#else
         x4_ui2_modal_message(p, x4_tr(X4_TR_51B_INSTALL_TITLE), x4_tr(X4_TR_51_UPDATE_INSTALL),
             NULL, X4_UI2_MUTED, NULL, 0);
+#endif
         break;
     case X4_UPDATE51_ACCEPTED: {
         char body[256];
