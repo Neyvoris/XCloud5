@@ -20,6 +20,10 @@ extern int _fstatfs(int fd, void *out);
 
 #if defined(X4_OPENORBIS)
 #include <orbis/AppInstUtil.h>
+#if X4_PUBLIC
+#include "../core/module.h"
+#include <orbis/Sysmodule.h>
+#endif
 #include <orbis/Bgft.h>
 #include <orbis/libkernel.h>
 
@@ -306,6 +310,18 @@ int32_t x4_install51_pkg(const char *verified_path, const char *title_id, uint64
         !pkg_bytes || pkg_bytes > UINT64_C(67108864) || !observe || !before) return -EINVAL;
 #if defined(X4_OPENORBIS)
     if (bgft_storage51) return -EBUSY;
+#if X4_PUBLIC
+    const int sysmodule = x4_module_open("libSceSysmodule");
+    if (sysmodule < 0) return sysmodule;
+    void *address = NULL;
+    int rc = x4_module_symbol(sysmodule, "sceSysmoduleLoadModuleInternal", &address);
+    if (rc < 0 || !address) return rc < 0 ? rc : -ENOSYS;
+    int32_t (*load)(uint32_t) = (int32_t (*)(uint32_t))address;
+    rc = load(ORBIS_SYSMODULE_INTERNAL_APP_INST_UTIL);
+    if (rc) return rc;
+    rc = load(ORBIS_SYSMODULE_INTERNAL_BGFT);
+    if (rc) return rc;
+#endif
     const Install51Callbacks callbacks = {
         .observe = observe, .stop_monitor = stop_monitor, .before = before, .context = context,
     };

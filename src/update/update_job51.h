@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #if X4_PUBLIC
-#define X4_UPDATE51_MANIFEST "xcloud4-update-public.json"
+#define X4_UPDATE51_MANIFEST "xcloud5-update-public.json"
 #else
 #define X4_UPDATE51_MANIFEST "xcloud4-update-lab.json"
 #define X4_UPDATE51_LAB_ROW 24u
