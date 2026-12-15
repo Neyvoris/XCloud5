@@ -2,6 +2,11 @@ name: Build XCloud5 v1.4.0 Russian UI and PS4 PKG
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the PKG as GitHub Release v1.4.0 (latest)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -187,3 +192,24 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # Deliberately no signed update manifest: 1.3.8/1.3.9 would otherwise
+      # start the crashing in-app BGFT install. They only show the notice.
+      - name: Publish v1.4.0 GitHub Release
+        if: inputs.publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.4.0 already exists; refusing to alter a published release"
+            exit 1
+          fi
+          gh release create v1.4.0 \
+            dist/XCloud5-1.4.0-PS4.pkg dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$(git rev-parse HEAD)" \
+            --title "XCloud5 v1.4.0 — Safe updates" \
+            --notes-file RELEASE_NOTES_1.4.0.md \
+            --latest
+          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY" --json tagName,isLatest,assets,url
