@@ -212,4 +212,4 @@ jobs:
             --title "XCloud5 v1.4.0 — Safe updates" \
             --notes-file RELEASE_NOTES_1.4.0.md \
             --latest
-          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY" --json tagName,isLatest,assets,url
+          gh release view v1.4.0 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,assets,url
