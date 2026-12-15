@@ -705,8 +705,12 @@ static void *update_worker(void *unused)
         enum InstallChoice choice = job.recover && !job.resume_choice ?
             INSTALL_MANUAL : choose_install();
 #else
-        /* Recovery must never repeat an interrupted system installer call. */
-        enum InstallChoice choice = job.recover ? INSTALL_MANUAL : INSTALL_BGFT;
+        /* Never start the PS4 installer (BGFT) from inside the running app.
+         * 1.3.4/1.3.5 and 1.3.8/1.3.9 did: the console closed the app with
+         * CE-34878-0 and could leave a stuck XCloud5 install task, which made
+         * GoldHEN reinstalls fail and the app impossible to delete. The public
+         * build only places the verified package in /data/pkg for GoldHEN. */
+        enum InstallChoice choice = INSTALL_MANUAL;
 #endif
         if (choice == INSTALL_BGFT) rc = verify_package(UPDATE_PKG, &manifest, title);
         if (rc) choice = INSTALL_WAIT;
