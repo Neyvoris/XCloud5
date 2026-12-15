@@ -124,6 +124,7 @@ LIBS := -lScePosix -lc -lkernel -lSceVideoOut -lSceGnmDriver -lScePad -lSceUserS
 SOURCES := $(wildcard src/core/*.c src/ui/*.c src/video/*.c src/input/*.c src/audio/*.c src/auth/*.c src/streaming/*.c src/media/*.c)
 ifeq ($(X4_VIDEO_PROBE),0)
 CFLAGS += -DX4_UPDATE51_ENABLED=1
+# The public edition never calls the system installer; keep its imports out.
 ifeq ($(X4_PUBLIC),0)
 LIBS += -lSceBgft -lSceAppInstUtil
 endif
@@ -201,7 +202,9 @@ $(OBJECTS): build/build_config.h
 
 build/update/update_job51.o: build/update/pubkey51.h
 
-build/update/pubkey51.h: src/update/release_pubkey.pem tools/embed_update_pubkey.py
+UPDATE_PUBKEY := $(if $(filter 1,$(X4_PUBLIC)),src/update/xcloud5_release_pubkey.pem,src/update/release_pubkey.pem)
+
+build/update/pubkey51.h: $(UPDATE_PUBKEY) tools/embed_update_pubkey.py
 	mkdir -p $(dir $@)
 	python3 tools/embed_update_pubkey.py $< $@
 

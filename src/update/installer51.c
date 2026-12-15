@@ -18,6 +18,9 @@
 extern int _fstatfs(int fd, void *out);
 #endif
 
+/* The public edition never links or calls the system installer: starting
+ * BGFT from the running app crashes it (CE-34878-0) and can leave a stuck
+ * XCloud5 install task that blocks reinstalling and deleting the app. */
 #if defined(X4_OPENORBIS) && !X4_PUBLIC
 #include <orbis/AppInstUtil.h>
 #include <orbis/Bgft.h>
@@ -295,7 +298,6 @@ static int32_t install_bgft51(const char *path, const char *title_id, uint64_t b
 }
 #endif
 
-#if !X4_PUBLIC
 int32_t x4_install51_pkg(const char *verified_path, const char *title_id, uint64_t pkg_bytes,
     X4Install51Result *result, X4Install51Observe observe,
     X4Install51StopMonitor stop_monitor, X4Install51Before before, void *context)
@@ -305,7 +307,7 @@ int32_t x4_install51_pkg(const char *verified_path, const char *title_id, uint64
     if (!verified_path || strcmp(verified_path, X4_INSTALL51_PKG_PATH) ||
         !title_id || (strcmp(title_id, "XCLD00001") && strcmp(title_id, "XCLD00003")) ||
         !pkg_bytes || pkg_bytes > UINT64_C(67108864) || !observe || !before) return -EINVAL;
-#if defined(X4_OPENORBIS)
+#if defined(X4_OPENORBIS) && !X4_PUBLIC
     if (bgft_storage51) return -EBUSY;
     const Install51Callbacks callbacks = {
         .observe = observe, .stop_monitor = stop_monitor, .before = before, .context = context,
@@ -318,6 +320,7 @@ int32_t x4_install51_pkg(const char *verified_path, const char *title_id, uint64
 #endif
 }
 
+#if !X4_PUBLIC
 int32_t x4_install51_diagnose_appinst(X4Install51Result *result, X4Install51Observe observe,
     X4Install51Before before, void *context)
 {

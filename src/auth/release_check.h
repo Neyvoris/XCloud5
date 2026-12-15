@@ -37,7 +37,7 @@ enum X4UpdateStatus x4_release_check_status(char *version_out, size_t cap);
  * Returns false and clears out when absent/invalid or capacity is too small. */
 bool x4_release_check_tag(char *out, size_t capacity);
 
-#define X4_UPDATE_PUBLIC_MANIFEST "xcloud4-update-public.json"
+#define X4_UPDATE_PUBLIC_MANIFEST "xcloud5-update-public.json"
 #define X4_UPDATE_LAB_MANIFEST "xcloud4-update-lab.json"
 #define X4_UPDATE_PUBLIC_SIGNATURE X4_UPDATE_PUBLIC_MANIFEST ".sig"
 #define X4_UPDATE_LAB_SIGNATURE X4_UPDATE_LAB_MANIFEST ".sig"

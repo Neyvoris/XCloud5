@@ -10,11 +10,21 @@
 
 XCloud5 brings an Xbox-style cloud gaming experience to a **PS4 running GoldHEN**, without pretending to be an official Xbox or PlayStation application. The project builds with the open-source OpenOrbis PS4 Toolchain.
 
-**Latest package:** [XCloud5 v1.3.3 — Russian UI & Update Fix](https://github.com/Neyvoris/XCloud5/releases/tag/v1.3.3) · [Download the PS4 installer](https://github.com/Neyvoris/XCloud5/releases/download/v1.3.3/XCloud5-1.3.3-PS4.pkg)
+**Latest package:** [XCloud5 v1.4.0 — Safe updates](https://github.com/Neyvoris/XCloud5/releases/tag/v1.4.0) · [Download the PS4 installer](https://github.com/Neyvoris/XCloud5/releases/download/v1.4.0/XCloud5-1.4.0-PS4.pkg)
 
 > **Independent software.** Not affiliated with, sponsored by, or endorsed by Microsoft, Xbox, Sony, or PlayStation. Xbox Cloud Gaming access, titles, subscriptions, and regions are governed by Microsoft's terms. This software is provided without warranty.
 
 ## What's new
+
+### v1.4.0 — Safe updates
+
+- Fixed failed GoldHEN installs, an app that could not be deleted, and updates that never finished. 1.3.8 and 1.3.9 started the PS4 BGFT installer from inside the app again, which crashes (CE-34878-0) and can leave a stuck XCloud5 task in Notifications → Downloads. The public build now never calls or links the system installer; updates are verified and saved to `/data/pkg` for GoldHEN's Package Installer.
+- If XCloud5 won't install or delete: close it, delete any XCloud5 entry in Notifications → Downloads, restart, then install the 1.4.0 PKG with GoldHEN. See [RELEASE_NOTES_1.4.0.md](RELEASE_NOTES_1.4.0.md).
+
+### v1.3.6 — Updater crash fix
+
+- Fixed the CE-34878-0 crash during automatic updates: the public build no longer starts the PS4 BGFT installer. It saves the verified package to `/data/pkg` for installation with GoldHEN.
+- Install 1.3.6 manually once. Versions 1.3.4 and 1.3.5 cannot update to it by themselves.
 
 ### v1.3.3 — Russian UI and update source fix (24 November 2026)
 
@@ -26,6 +36,8 @@ XCloud5 brings an Xbox-style cloud gaming experience to a **PS4 running GoldHEN*
 - Public PS4 metadata version **01.50** retains Title ID `XCLD00003`.
 
 **Updater security:** The built-in automatic installer requires a separately signed update manifest and signature. Releases with only a PKG and SHA-256 text file must use the manual GoldHEN installation method; verification is not silently bypassed. The update prompt and release URL now identify the correct repository. Real-hardware testing is still required.
+
+In the public build, XCloud5 starts a signed update while idle at the home screen, downloads and verifies the package, and places it in `/data/pkg`. Install it with GoldHEN's Package Installer, then reopen XCloud5. It does not start while a game session, authentication flow, or launch is active. The public build does not call the PS4 BGFT installer service, because that call closes the app. Versions 1.3.4 and 1.3.5 still call it, so update from them by installing the PKG manually.
 
 ### v1.3.2 — New PlayStation 4 icon (23 November 2026)
 

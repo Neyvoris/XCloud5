@@ -1,0 +1,54 @@
+name: Sign an existing XCloud5 release for auto-update
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to sign, for example v1.4.1'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out signing tools and public key
+        uses: actions/checkout@v4
+
+      - name: Download the release PKG
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected tag: $TAG" >&2; exit 1; }
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx 'xcloud5-update-public.json'; then
+            echo "$TAG already has an update manifest; refusing to replace it" >&2; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "XCloud5-${TAG#v}-PS4.pkg" --dir "$RUNNER_TEMP/release"
+          ls -l "$RUNNER_TEMP/release"
+
+      - name: Generate and sign the manifest
+        shell: bash
+        env:
+          XCLOUD5_UPDATE_SIGNING_KEY: ${{ secrets.XCLOUD5_UPDATE_SIGNING_KEY }}
+          XCLOUD5_UPDATE_SIGNING_PASSPHRASE: ${{ secrets.XCLOUD5_UPDATE_SIGNING_PASSPHRASE }}
+          TAG: ${{ inputs.tag }}
+        run: bash scripts/sign_update_manifest.sh "$RUNNER_TEMP/release/XCloud5-${TAG#v}-PS4.pkg" "$RUNNER_TEMP/signed"
+
+      - name: Attach manifest and signature to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "$RUNNER_TEMP/signed/xcloud5-update-public.json" \
+            "$RUNNER_TEMP/signed/xcloud5-update-public.json.sig" --repo "$GITHUB_REPOSITORY"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,assets --jq '.tagName, .assets[].name'
