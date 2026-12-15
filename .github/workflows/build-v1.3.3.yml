@@ -7,6 +7,10 @@ on:
         description: 'Publish the PKG as GitHub Release v1.4.1 (latest)'
         type: boolean
         default: false
+      signed_update:
+        description: 'Attach a signed update manifest so 1.4.0+ consoles fetch it (needs the XCLOUD5_UPDATE_SIGNING_KEY secret)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -192,8 +196,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Deliberately no signed update manifest: 1.3.8/1.3.9 would otherwise
-      # start the crashing in-app BGFT install. They only show the notice.
+      # 1.4.0+ only stage a signed update in /data/pkg. Note: 1.3.8/1.3.9 still
+      # try their crashing in-app install when a release carries a manifest.
+      - name: Sign update manifest
+        if: inputs.publish && inputs.signed_update
+        shell: bash
+        env:
+          XCLOUD5_UPDATE_SIGNING_KEY: ${{ secrets.XCLOUD5_UPDATE_SIGNING_KEY }}
+          XCLOUD5_UPDATE_SIGNING_PASSPHRASE: ${{ secrets.XCLOUD5_UPDATE_SIGNING_PASSPHRASE }}
+        run: bash scripts/sign_update_manifest.sh dist/XCloud5-1.4.1-PS4.pkg dist
+
       - name: Publish v1.4.1 GitHub Release
         if: inputs.publish
         shell: bash
@@ -205,8 +217,11 @@ jobs:
             echo "v1.4.1 already exists; refusing to alter a published release"
             exit 1
           fi
-          gh release create v1.4.1 \
-            dist/XCloud5-1.4.1-PS4.pkg dist/SHA256SUMS.txt \
+          assets=(dist/XCloud5-1.4.1-PS4.pkg dist/SHA256SUMS.txt)
+          if [[ -s dist/xcloud5-update-public.json && -s dist/xcloud5-update-public.json.sig ]]; then
+            assets+=(dist/xcloud5-update-public.json dist/xcloud5-update-public.json.sig)
+          fi
+          gh release create v1.4.1 "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$(git rev-parse HEAD)" \
             --title "XCloud5 v1.4.1 — updater test" \
